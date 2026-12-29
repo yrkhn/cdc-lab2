@@ -212,7 +212,10 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/say":
                 say(body["text"])
             elif self.path == "/transfer":
-                transfer(body["to"], body["amount"])
+                if body["to"] in ADDR:
+                    transfer(body["to"], body["amount"])
+                else:
+                    status, answer = 400, {"error": "unknown node"}
             elif self.path == "/snapshot":
                 snapshot_count += 1
                 snapshot_id = f"{NODE_ID}-{snapshot_count}"
