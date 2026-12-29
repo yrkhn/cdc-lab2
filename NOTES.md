@@ -6,7 +6,7 @@ Team: Yerkhan Altay
 
 ```bash
 git clone https://github.com/yrkhn/cdc-lab2.git && cd cdc-lab2
-IMAGE=ghcr.io/yrkhn/cdc-lab2:FULL_COMMIT_SHA docker compose up -d   # nodes on ports 8001-8003
+IMAGE=ghcr.io/yrkhn/cdc-lab2:312fb962d2a8c58a90befc12411acaf821d7abb5 docker compose up -d   # nodes on ports 8001-8003
 curl -X POST localhost:8001/say -d '{"text": "hi"}'
 curl localhost:8002/log
 ```
@@ -17,4 +17,7 @@ exactly-once processing over a broken network, and it keeps every channel FIFO, 
 marker can never overtake money sent before it.
 
 **One bug I had, how I found it, and a link to the commit that fixed it:**
-All tests passed on my first run, so I have no bug-fix commit to link.
+`POST /transfer` to an unknown node subtracted the money first and then crashed with `KeyError`, so the money was lost.
+The tests passed anyway. I found it in a code review after the first green run: a transfer of 100 to `node-x` left
+the balance at 900. Fix: check the target before changing the balance.
+https://github.com/yrkhn/cdc-lab2/commit/312fb962d2a8c58a90befc12411acaf821d7abb5
